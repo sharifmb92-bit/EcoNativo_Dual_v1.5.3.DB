@@ -231,28 +231,32 @@
         }
         .flag-btn.active { border-color: var(--c-me); background: rgba(255,122,0,0.14); transform: scale(1.08); }
 
-        /* Barra Superior Limpia en Área Principal */
+        /* Barra Superior Despejada en el Centro */
         .direct-tools {
-            position: absolute; top: 12px; left: 14px; right: 14px;
+            position: absolute; top: 12px; left: 12px; right: 12px;
             display: flex; justify-content: space-between; align-items: center; z-index: 700;
+            pointer-events: none;
         }
-        .direct-left {
-            display: flex; gap: 8px;
+        .direct-left, .direct-right {
+            display: flex; align-items: center; gap: 7px;
+            pointer-events: auto;
         }
         .direct-btn {
             background: rgba(255,255,255,0.08); border: 1.5px solid var(--c-me);
-            color: white; padding: 7px 13px; border-radius: 20px;
-            font-size: 14px; font-weight: 700; cursor: pointer;
-            display: flex; align-items: center; gap: 5px;
+            color: white; padding: 6px 11px; border-radius: 20px;
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; gap: 4px;
+            white-space: nowrap;
         }
         .direct-btn.phrases-btn {
             border-color: var(--c-client);
         }
         .help-btn {
             background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
-            color: white; width: 36px; height: 36px; border-radius: 50%;
-            font-size: 16px; font-weight: bold; cursor: pointer;
+            color: white; width: 34px; height: 34px; border-radius: 50%;
+            font-size: 15px; font-weight: bold; cursor: pointer;
             display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
         }
 
         /* Botón Estrella para Aprendizaje */
@@ -454,9 +458,11 @@
         <div class="direct-tools">
             <div class="direct-left">
                 <button class="direct-btn phrases-btn" onclick="openQuickPhrasesModal(event)">⚡ Frases</button>
-                <button class="direct-btn" onclick="startDirectNote(event)">📝 Nota</button>
             </div>
-            <button class="help-btn" title="Instrucciones" onclick="openTutorialModal(event)">?</button>
+            <div class="direct-right">
+                <button class="direct-btn" onclick="startDirectNote(event)">📝 Nota</button>
+                <button class="help-btn" title="Instrucciones" onclick="openTutorialModal(event)">?</button>
+            </div>
         </div>
 
         <div class="lang-label" id="label-client">...</div>
@@ -527,9 +533,9 @@
             <h3>Guía Rápida — Eco Nativo Dual</h3>
             <ul class="tutorial-list">
                 <li>🎙️ <strong>Transcripción en Vivo + Verificación:</strong> Ves en tiempo real lo que dices y, al traducirse al cliente, ves debajo (<code>✓ Enviado</code>) el significado exacto que ha recibido.</li>
-                <li>⚡ <strong>Frases de 1 Toque:</strong> Pulsa <em>Frases</em> arriba para lanzar mensajes verificados de <strong>Recepción/Salud, Instalaciones, Comercio o Transporte</strong> sin margen de error.</li>
+                <li>⚡ <strong>Frases de 1 Toque:</strong> Pulsa <em>Frases</em> arriba a la izquierda para lanzar mensajes verificados de <strong>Recepción/Salud, Instalaciones, Comercio o Transporte</strong> sin margen de error.</li>
                 <li>⭐ <strong>Aprender Idiomas:</strong> Guarda frases traducidas con la estrella para practicar su pronunciación en tu cuaderno (🎓).</li>
-                <li>📝 <strong>Notas de Voz:</strong> Pulsa <em>Nota</em> o empieza diciendo "Nota..." para guardar avisos privados en el dispositivo.</li>
+                <li>📝 <strong>Notas de Voz:</strong> Pulsa <em>Nota</em> arriba a la derecha o empieza diciendo "Nota..." para guardar avisos privados en el dispositivo.</li>
             </ul>
             <button class="btn-green-ok" onclick="confirmTutorial()">¡Entendido!</button>
         </div>
@@ -831,7 +837,6 @@
         }
 
         function cleanSpeechFillers(text) {
-            // Limpia muletillas iniciales al hablar para evitar traducciones confusas
             let cleaned = text.trim();
             cleaned = cleaned.replace(/^(a ver|pues|mira|oye|eh|este|bueno|perdona|perdone)[,\s]+/i, "");
             return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
@@ -852,7 +857,6 @@
                     }
                 }
             } else {
-                // Coincidencia directa si el cliente dice exactamente una frase del banco
                 for (const item of universalIntentBank) {
                     if (item[fromLang] && normalizeText(item[fromLang]) === norm) {
                         return {
