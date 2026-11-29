@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Eco Nativo Dual_v 1.5.3</title>
+    
+    <meta property="og:title" content="Eco Nativo Dual_v 1.5.3">
+    <meta property="og:description" content="Traductor Dual Universal con Verificación Inversa, Frases Críticas y Cuaderno de Aprendizaje.">
+    <meta property="og:image" content="./icon-512.png">
+    <meta property="og:type" content="website">
+
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1e1e1e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+
+    <style>
+        :root {
+            --bg-me: #1e1e1e;
+            --bg-client: #ffffff;
+            --c-idle: #ea4335;
+            --c-me: #ff7a00; 
+            --c-client: #34a853;
+            --c-info: #007aff;
+            --txt-me: #ffffff;
+            --txt-client: #222222;
+        }
+
+        body.high-contrast {
+            --bg-me: #000000;
+            --bg-client: #111111;
+            --txt-me: #ffff00;
+            --txt-client: #00ffff;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            box-sizing: border-box;
+            overflow-x: hidden;
+            overflow-x: clip;
+            background-color: #000000;
+        }
+
+        body { 
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            box-sizing: border-box;
+            margin: 0;
+            padding-left: env(safe-area-inset-left, 0px);
+            padding-right: env(safe-area-inset-right, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            background-color: #000000;
+            display: flex; 
+            flex-direction: column;
+            user-select: none;
+            position: relative;
+        }
+
+        #splash {
+            position: fixed; inset: 0; background: #1e1e1e; color: white;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 3000; transition: opacity 0.4s ease;
+            padding: 24px;
+            text-align: center;
+        }
+        #splash.hidden { opacity: 0; pointer-events: none; }
+
+        .perm-btn {
+            margin-top: 20px; padding: 14px 28px; background: var(--c-me);
+            color: white; border: none; border-radius: 25px; font-weight: bold;
+            font-size: 16px; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 122, 0, 0.4);
+        }
+
+        #part-client {
+            flex: 1 1 48%;
+            min-height: 46vh;
+            min-height: 46dvh;
+            background-color: var(--bg-client);
+            transform: rotate(180deg); 
+            display: flex; 
+            flex-direction: column;
+            padding: calc(74px + env(safe-area-inset-top, 0px)) 24px 54px 24px; 
+            justify-content: center; 
+            align-items: center;
+            position: relative; 
+            border-bottom: 1px solid #ddd;
+            cursor: pointer; 
+            transition: background-color 0.3s ease;
+        }
+
+        #part-me {
+            flex: 1 1 52%;
+            min-height: 54vh;
+            min-height: 54dvh;
+            background-color: var(--bg-me); 
+            color: var(--txt-me);
+            display: flex; 
+            flex-direction: column; 
+            padding: 58px 20px calc(62px + env(safe-area-inset-bottom, 0px)) 20px;
+            justify-content: center; 
+            align-items: center; 
+            position: relative;
+            cursor: pointer; 
+            transition: background-color 0.3s ease;
+        }
+
+        /* Modo Vista Mostrador / Frontal (sin rotar pantalla superior) */
+        body.mode-driver #part-client {
+            flex: 0 0 38%;
+            min-height: 36vh;
+            min-height: 36dvh;
+            transform: none;
+            border-bottom: 2px solid var(--c-me);
+            padding-top: calc(70px + env(safe-area-inset-top, 0px));
+            padding-bottom: 44px;
+        }
+        body.mode-driver #part-me {
+            flex: 1 1 62%;
+            min-height: 64vh;
+            min-height: 64dvh;
+            padding-top: 52px;
+        }
+        body.mode-driver .controls {
+            top: 38%;
+        }
+
+        .lang-label {
+            font-size: 15px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 2px; color: var(--c-me); margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .text-display {
+            font-size: 25px; font-weight: 700; text-align: center;
+            width: 100%; line-height: 1.3; min-height: 1.3em;
+            max-height: 54%; overflow-y: auto; padding: 0 10px;
+        }
+        .client-text { color: var(--txt-client); }
+        .me-text { color: var(--txt-me); }
+        .interim { opacity: 0.55; font-weight: 400; font-style: italic; }
+
+        /* Confirmación de Verificación Inversa (Retro-traducción) */
+        .verify-box {
+            display: none;
+            margin-top: 8px;
+            padding: 6px 14px;
+            border-radius: 12px;
+            background: rgba(52, 168, 83, 0.14);
+            border: 1px solid rgba(52, 168, 83, 0.45);
+            color: #7ee29a;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            max-width: 92%;
+            line-height: 1.3;
+        }
+        .verify-box.active { display: block; }
+
+        /* Contenedor del Micrófono Central */
+        .controls {
+            position: absolute; 
+            top: 48%; 
+            left: 50%;
+            transform: translate(-50%, -50%); 
+            z-index: 500; 
+            pointer-events: none; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            transition: top 0.3s ease;
+        }
+
+        .mic-wrapper {
+            pointer-events: auto;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .mic-btn {
+            width: 78px; height: 78px; border-radius: 50%;
+            border: 5px solid #000; background: var(--c-idle); 
+            color: white; font-size: 32px; cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.55);
+            display: flex; align-items: center; justify-content: center;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .controls.pos-me .mic-wrapper { transform: translateY(16px); }
+        .controls.pos-client .mic-wrapper { transform: translateY(-16px); } 
+
+        .mode-me .mic-btn { background: var(--c-me); box-shadow: 0 0 26px var(--c-me); transform: scale(1.06); }
+        
+        .mode-client .mic-btn { 
+            background: var(--c-client); 
+            transform: scale(1.08);
+            animation: pulse-green-glow 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+
+        @keyframes pulse-green-glow {
+            0%, 100% { box-shadow: 0 0 22px rgba(52, 168, 83, 0.65); }
+            50% { box-shadow: 0 0 40px rgba(52, 168, 83, 0.95), 0 0 0 14px rgba(52, 168, 83, 0%); }
+        }
+
+        .flags {
+            position: absolute; 
+            top: calc(12px + env(safe-area-inset-top, 0px)); 
+            display: flex; gap: 12px; z-index: 600;
+        }
+        .flag-btn {
+            font-size: 24px; background: rgba(0,0,0,0.06); 
+            border: 2px solid transparent; border-radius: 50%; 
+            width: 48px; height: 48px; display: flex; 
+            align-items: center; justify-content: center; 
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+        .flag-btn.active { border-color: var(--c-me); background: rgba(255,122,0,0.14); transform: scale(1.08); }
+
+        /* Barra Superior Limpia en Área Principal */
+        .direct-tools {
+            position: absolute; top: 12px; left: 14px; right: 14px;
+            display: flex; justify-content: space-between; align-items: center; z-index: 700;
+        }
+        .direct-left {
+            display: flex; gap: 8px;
+        }
+        .direct-btn {
+            background: rgba(255,255,255,0.08); border: 1.5px solid var(--c-me);
+            color: white; padding: 7px 13px; border-radius: 20px;
+            font-size: 14px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .direct-btn.phrases-btn {
+            border-color: var(--c-client);
+        }
+        .help-btn {
+            background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+            color: white; width: 36px; height: 36px; border-radius: 50%;
+            font-size: 16px; font-weight: bold; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Botón Estrella para Aprendizaje */
+        .context-actions {
+            margin-top: 8px;
+            min-height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 650;
+        }
+        .star-save-btn {
+            display: none;
+            background: rgba(255, 215, 0, 0.18);
+            border: 1.5px solid #ffd700; color: #ffd700;
+            padding: 7px 15px; border-radius: 20px; font-size: 14px;
+            font-weight: bold; cursor: pointer; transition: all 0.2s ease;
+        }
+        .star-save-btn.active { display: inline-block; }
+
+        /* Barra Inferior de Herramientas */
+        .top-tools {
+            position: absolute; 
+            bottom: calc(12px + env(safe-area-inset-bottom, 0px)); 
+            right: calc(14px + env(safe-area-inset-right, 0px));
+            display: flex; gap: 8px; z-index: 700;
+        }
+        .tool-btn {
+            background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+            color: white; width: 42px; height: 42px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; cursor: pointer;
+        }
+
+        /* Sello Discreto y Versión */
+        .brand-footer {
+            position: absolute; 
+            bottom: calc(14px + env(safe-area-inset-bottom, 0px)); 
+            left: calc(14px + env(safe-area-inset-left, 0px));
+            display: flex; align-items: center; gap: 5px;
+            opacity: 0.45; pointer-events: none; z-index: 650;
+            color: var(--txt-me); font-size: 11px; letter-spacing: 0.5px;
+        }
+        .version-tag {
+            font-size: 10px; opacity: 0.85; margin-left: 3px;
+        }
+
+        /* Adaptación Responsiva a Modo Horizontal (Landscape) */
+        @media (orientation: landscape) {
+            body {
+                flex-direction: row;
+            }
+            #part-client, body.mode-driver #part-client {
+                flex: 1 1 50%;
+                width: 50%;
+                min-height: 100vh;
+                min-height: 100dvh;
+                transform: none;
+                border-bottom: none;
+                border-right: 2px solid var(--c-me);
+                padding: 68px 46px 24px 20px;
+            }
+            #part-me, body.mode-driver #part-me {
+                flex: 1 1 50%;
+                width: 50%;
+                min-height: 100vh;
+                min-height: 100dvh;
+                padding: 58px 20px calc(58px + env(safe-area-inset-bottom, 0px)) 46px;
+            }
+            .controls, body.mode-driver .controls {
+                top: 50%;
+                left: 50%;
+            }
+            .controls.pos-me .mic-wrapper { transform: translateX(16px); }
+            .controls.pos-client .mic-wrapper { transform: translateX(-16px); }
+            .text-display {
+                font-size: 21px;
+                max-height: 48%;
+            }
+        }
+
+        /* Modales Propios */
+        .custom-modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.94);
+            z-index: 4000; display: flex; flex-direction: column; 
+            padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)) 20px;
+            color: white; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+        }
+        .custom-modal.active { opacity: 1; pointer-events: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .modal-list { flex: 1; overflow-y: auto; margin-bottom: 12px; }
+        
+        /* Pestañas de Sectores en Panel de Frases Críticas */
+        .sector-tabs {
+            display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px;
+        }
+        .sector-tab {
+            background: #262626; border: 1px solid #444; color: #ddd;
+            padding: 8px 13px; border-radius: 20px; font-size: 14px; font-weight: 700;
+            cursor: pointer; white-space: nowrap;
+        }
+        .sector-tab.active {
+            background: var(--c-me); border-color: var(--c-me); color: white;
+        }
+        .quick-phrase-card {
+            background: #222; padding: 14px 16px; border-radius: 12px; margin-bottom: 10px;
+            border-left: 4px solid var(--c-client); cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .quick-phrase-card:active { background: #333; }
+        .qp-es { font-size: 17px; font-weight: 700; color: #ffffff; margin-bottom: 4px; }
+        .qp-target { font-size: 15px; color: #7ee29a; font-weight: 600; }
+
+        .card-item { 
+            background: #222; padding: 15px; border-radius: 10px; margin-bottom: 12px; 
+            font-size: 18px; line-height: 1.4; border-left: 5px solid var(--c-me);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .card-body { flex: 1; padding-right: 10px; }
+        .card-sub { font-size: 16px; color: #34a853; margin-top: 5px; font-weight: bold; }
+        .card-date { font-size: 12px; color: #999; margin-top: 5px; }
+        
+        .action-icon-btn {
+            background: #333; border: 1px solid #555; color: white;
+            width: 42px; height: 42px; border-radius: 50%; font-size: 18px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .clear-all-btn {
+            background: rgba(231, 76, 60, 0.15); color: #ff6b6b; border: 1px solid #ff6b6b;
+            padding: 12px; border-radius: 12px; font-weight: bold; font-size: 15px;
+            cursor: pointer; margin-bottom: 10px; text-align: center; width: 100%;
+        }
+
+        /* Modal de Bienvenida / Tutorial y Confirmación */
+        .dialog-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+            z-index: 5000; display: none; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .dialog-overlay.active { display: flex; }
+        .dialog-box {
+            background: #242424; border: 1px solid #3a3a3a; border-radius: 18px;
+            padding: 24px; max-width: 450px; width: 100%; color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            max-height: 90dvh; overflow-y: auto;
+        }
+        .dialog-box h3 { font-size: 20px; margin-bottom: 14px; color: var(--c-me); }
+        .tutorial-list { list-style: none; font-size: 15px; line-height: 1.5; margin-bottom: 20px; }
+        .tutorial-list li { margin-bottom: 10px; }
+        .btn-green-ok {
+            width: 100%; padding: 14px; background: var(--c-client); color: white;
+            border: none; border-radius: 12px; font-size: 17px; font-weight: bold;
+            cursor: pointer;
+        }
+        .dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
+        .btn-cancel {
+            flex: 1; padding: 12px; background: #3a3a3a; color: white;
+            border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;
+        }
+        .btn-danger {
+            flex: 1; padding: 12px; background: #ea4335; color: white;
+            border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;
+        }
+
+        /* Notificación Toast Interna */
+        #toast-msg {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
+            background: #2a2a2a; color: white; border: 1px solid var(--c-me);
+            padding: 12px 20px; border-radius: 25px; font-size: 15px; font-weight: 600;
+            z-index: 6000; transition: transform 0.3s ease; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+            text-align: center; max-width: 90%;
+        }
+        #toast-msg.show { transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+
+    <div id="toast-msg"></div>
+
+    <div id="splash">
+        <div style="font-size: 60px; margin-bottom: 18px;">🗣️</div>
+        <h2 style="letter-spacing: 3px; font-weight: 300;">ECO NATIVO DUAL <span style="font-size: 14px; opacity: 0.6;">v1.5.3</span></h2>
+        <p style="font-size: 11px; margin-top: 10px; opacity: 0.55; letter-spacing: 2px;">UNIVERSAL INTERPRETER &amp; VERIFIED TRANSLATOR</p>
+        <button class="perm-btn" onclick="startAppDirectly()">INICIAR APLICACIÓN</button>
+    </div>
+
+    <div id="part-client" onclick="startTurnFromArea('client')">
+        <div class="flags" id="flags-container"></div>
+        <div class="text-display client-text" id="text-client">...</div>
+    </div>
+
+    <div class="controls" id="control-zone">
+        <div class="mic-wrapper">
+            <button class="mic-btn" id="main-mic" onclick="handleCentralButton(event)">🎙️</button>
+        </div>
+    </div>
+
+    <div id="part-me" onclick="startTurnFromArea('me')">
+        <div class="direct-tools">
+            <div class="direct-left">
+                <button class="direct-btn phrases-btn" onclick="openQuickPhrasesModal(event)">⚡ Frases</button>
+                <button class="direct-btn" onclick="startDirectNote(event)">📝 Nota</button>
+            </div>
+            <button class="help-btn" title="Instrucciones" onclick="openTutorialModal(event)">?</button>
+        </div>
+
+        <div class="lang-label" id="label-client">...</div>
+        <div class="text-display me-text" id="text-me">...</div>
+        <div class="verify-box" id="verify-box"></div>
+        
+        <div class="context-actions" onclick="event.stopPropagation()">
+            <button class="star-save-btn" id="save-phrase-btn" onclick="saveCurrentPhrase(event)">⭐ Guardar para aprender</button>
+        </div>
+
+        <div class="brand-footer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                <text x="12" y="15" font-size="8" font-weight="bold" text-anchor="middle" fill="currentColor" stroke="none">MB</text>
+            </svg>
+            <span>medbasha</span>
+            <span class="version-tag">v1.5.3</span>
+        </div>
+        
+        <div class="top-tools">
+            <button class="tool-btn" id="mode-btn" title="Vista Mostrador / Cara a Cara" onclick="toggleDisplayMode(event)">🔄</button>
+            <button class="tool-btn" title="Modo Sol" onclick="toggleContrast(event)">☀️</button>
+            <button class="tool-btn" title="Cuaderno de Aprendizaje" onclick="openStudyModal(event)">🎓</button>
+            <button class="tool-btn" title="Bloc de Notas" onclick="openNotesModal(event)">📝</button>
+        </div>
+    </div>
+
+    <!-- Modal de Frases Críticas por Sector (1 Toque) -->
+    <div class="custom-modal" id="phrases-modal">
+        <div class="modal-header">
+            <h3>⚡ Frases Clave de 1 Toque</h3>
+            <button class="action-icon-btn" onclick="closeQuickPhrasesModal()">✕</button>
+        </div>
+        <div class="sector-tabs" id="sector-tabs">
+            <button class="sector-tab active" onclick="selectSector('salud', this)">🏥 Recepción / Salud</button>
+            <button class="sector-tab" onclick="selectSector('tecnico', this)">🔧 Instalaciones</button>
+            <button class="sector-tab" onclick="selectSector('comercio', this)">🍽️ Comercio / Mesa</button>
+            <button class="sector-tab" onclick="selectSector('transporte', this)">🚌 Transporte</button>
+        </div>
+        <div class="modal-list" id="quick-phrases-list"></div>
+        <button class="perm-btn" style="margin-top:0; width:100%;" onclick="closeQuickPhrasesModal()">Cerrar</button>
+    </div>
+
+    <!-- Modal de Notas -->
+    <div class="custom-modal" id="notes-modal">
+        <div class="modal-header">
+            <h3>📝 Bloc de Notas</h3>
+            <button class="action-icon-btn" onclick="closeNotesModal()">✕</button>
+        </div>
+        <div class="modal-list" id="notes-container"></div>
+        <button class="clear-all-btn" onclick="requestClearAllNotes()">🗑️ Vaciar todas las notas</button>
+        <button class="perm-btn" style="margin-top:0; width:100%;" onclick="closeNotesModal()">Cerrar</button>
+    </div>
+
+    <!-- Modal de Aprendizaje -->
+    <div class="custom-modal" id="study-modal">
+        <div class="modal-header">
+            <h3>🎓 Frases Guardadas para Aprender</h3>
+            <button class="action-icon-btn" onclick="closeStudyModal()">✕</button>
+        </div>
+        <div class="modal-list" id="study-container"></div>
+        <button class="perm-btn" style="margin-top:0; width:100%;" onclick="closeStudyModal()">Cerrar</button>
+    </div>
+
+    <!-- Modal de Bienvenida / Tutorial -->
+    <div class="dialog-overlay" id="tutorial-modal">
+        <div class="dialog-box">
+            <h3>Guía Rápida — Eco Nativo Dual</h3>
+            <ul class="tutorial-list">
+                <li>🎙️ <strong>Transcripción en Vivo + Verificación:</strong> Ves en tiempo real lo que dices y, al traducirse al cliente, ves debajo (<code>✓ Enviado</code>) el significado exacto que ha recibido.</li>
+                <li>⚡ <strong>Frases de 1 Toque:</strong> Pulsa <em>Frases</em> arriba para lanzar mensajes verificados de <strong>Recepción/Salud, Instalaciones, Comercio o Transporte</strong> sin margen de error.</li>
+                <li>⭐ <strong>Aprender Idiomas:</strong> Guarda frases traducidas con la estrella para practicar su pronunciación en tu cuaderno (🎓).</li>
+                <li>📝 <strong>Notas de Voz:</strong> Pulsa <em>Nota</em> o empieza diciendo "Nota..." para guardar avisos privados en el dispositivo.</li>
+            </ul>
+            <button class="btn-green-ok" onclick="confirmTutorial()">¡Entendido!</button>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación de Borrado Total -->
+    <div class="dialog-overlay" id="confirm-clear-modal">
+        <div class="dialog-box">
+            <h3>Vaciar Bloc de Notas</h3>
+            <p style="font-size: 16px; color: #ddd; line-height: 1.4;">¿Quieres eliminar permanentemente todas las notas guardadas en el dispositivo?</p>
+            <div class="dialog-actions">
+                <button class="btn-cancel" onclick="closeConfirmClearModal()">Cancelar</button>
+                <button class="btn-danger" onclick="executeClearAllNotes()">Borrar todo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // medbasha - universal semantic interpreter, back-translation verifier & study notebook
+        if ('serviceWorker' in navigator) { 
+            navigator.serviceWorker.register('./sw.js'); 
+        }
+
+        let db;
+        let userLang = 'es'; 
+        let targetLang = 'en';
+        let isRunning = false;
+        let isSpeakingNow = false; 
+        let currentTurn = 'idle'; 
+        let currentMode = 'translate'; // 'translate', 'note'
+        let recognition = null;
+        let hardwareWatchdogTimer;
+        let toastTimer;
+        let lastTranslationData = null;
+        let shouldShowTutorialAfterSplash = false;
+        let currentSector = 'salud';
+
+        const langCodes = { 'es': 'es-ES', 'en': 'en-US', 'fr': 'fr-FR', 'de': 'de-DE', 'it': 'it-IT' };
+        const langNames = {
+            'es': { 'es': 'Español', 'en': 'Spanish', 'fr': 'Espagnol', 'de': 'Spanisch', 'it': 'Spagnolo' },
+            'en': { 'es': 'Inglés', 'en': 'English', 'fr': 'Anglais', 'de': 'Englisch', 'it': 'Inglese' },
+            'fr': { 'es': 'Francés', 'en': 'French', 'fr': 'Français', 'de': 'Französisch', 'it': 'Francese' },
+            'de': { 'es': 'Alemán', 'en': 'German', 'fr': 'Allemand', 'de': 'Deutsch', 'it': 'Tedesco' },
+            'it': { 'es': 'Italiano', 'en': 'Italian', 'fr': 'Italien', 'de': 'Italienisch', 'it': 'Italiano' }
+        };
+
+        const actionMsgs = {
+            'es': 'Toca tu zona o el botón para hablar',
+            'en': 'Tap your zone or button to speak',
+            'fr': 'Touchez votre zone pour parler',
+            'de': 'Tippen Sie zum Sprechen',
+            'it': 'Tocca la tua zona per parlare'
+        };
+
+        const fallbackMsgs = {
+            'es': 'No te he entendido bien. Toca y repite por favor.',
+            'en': 'I did not catch that. Please tap and repeat.',
+            'fr': 'Je n\'ai pas bien compris. Appuyez et répétez.',
+            'de': 'Das habe ich nicht verstanden. Bitte wiederholen.',
+            'it': 'Non ho capito bene. Tocca e ripeti per favore.'
+        };
+
+        const networkErrorMsgs = {
+            'es': 'Sin conexión para traducir esta frase. Usa ⚡ Frases o revisa tu red.',
+            'en': 'Offline: cannot translate this phrase right now.',
+            'fr': 'Hors ligne : impossible de traduire cette phrase.',
+            'de': 'Offline: Dieser Satz kann gerade nicht übersetzt werden.',
+            'it': 'Offline: impossibile tradurre questa frase ora.'
+        };
+
+        // Banco Maestro Universal por Sectores (100% Verificado e Inequívoco)
+        const universalIntentBank = [
+            // --- SALUD Y RECEPCIÓN ---
+            {
+                sector: 'salud',
+                triggers: [['pasaporte', 'dni', 'documento', 'identidad'], ['tarjeta', 'seguro', 'sanitaria']],
+                es: 'Necesito su documento de identidad o pasaporte y su tarjeta sanitaria o seguro.',
+                en: 'I need your ID card or passport and your health card or insurance.',
+                fr: 'J\'ai besoin de votre pièce d\'identité ou passeport et de votre carte d\'assurance maladie.',
+                de: 'Ich benötige Ihren Personalausweis oder Reisepass sowie Ihre Kranken- oder Versicherungskarte.',
+                it: 'Ho bisogno del suo documento d\'identità o passaporto e della tessera sanitaria o assicurazione.'
+            },
+            {
+                sector: 'salud',
+                triggers: [['sala', 'espera', 'siente', 'asiento', 'espere'], ['medico', 'doctor', 'atender', 'llamaran']],
+                es: 'Por favor, tome asiento en la sala de espera. El médico le llamará enseguida.',
+                en: 'Please take a seat in the waiting room. The doctor will call you shortly.',
+                fr: 'Veuillez vous asseoir dans la salle d\'attente. Le médecin va vous appeler bientôt.',
+                de: 'Bitte nehmen Sie im Wartezimmer Platz. Der Arzt wird Sie in Kürze aufrufen.',
+                it: 'Per favore, si accomodi in sala d\'attesa. Il medico la chiamerà a breve.'
+            },
+            {
+                sector: 'salud',
+                triggers: [['que le pasa', 'sintomas', 'dolor', 'duele', 'problema'], ['urgencias', 'consulta']],
+                es: '¿Qué síntomas tiene o dónde siente dolor? Le vamos a atender ahora.',
+                en: 'What symptoms do you have or where do you feel pain? We will assist you now.',
+                fr: 'Quels symptômes avez-vous ou où avez-vous mal ? Nous allons vous aider maintenant.',
+                de: 'Welche Symptome haben Sie oder wo haben Sie Schmerzen? Wir helfen Ihnen jetzt.',
+                it: 'Quali sintomi ha o dove sente dolore? La assistiamo subito.'
+            },
+            {
+                sector: 'salud',
+                triggers: [['alergia', 'alergico', 'medicamento', 'medicacion']],
+                es: '¿Es usted alérgico a algún medicamento o toma alguna medicación?',
+                en: 'Are you allergic to any medication or taking any medicine?',
+                fr: 'Êtes-vous allergique à un médicament ou prenez-vous un traitement ?',
+                de: 'Sind Sie gegen ein Medikament allergisch oder nehmen Sie Medikamente ein?',
+                it: 'È allergico a qualche farmaco o prende qualche medicina?'
+            },
+            {
+                sector: 'salud',
+                triggers: [['firma', 'firmar', 'formulario', 'papel', 'rellenar']],
+                es: 'Por favor, rellene y firme este formulario aquí.',
+                en: 'Please fill out and sign this form here.',
+                fr: 'Veuillez remplir et signer ce formulaire ici.',
+                de: 'Bitte füllen Sie dieses Formular aus und unterschreiben Sie hier.',
+                it: 'Per favore, compili e firmi questo modulo qui.'
+            },
+
+            // --- INSTALACIONES Y SERVICIOS TÉCNICOS ---
+            {
+                sector: 'tecnico',
+                triggers: [['averia', 'problema', 'pasa', 'funciona', 'instalar', 'instalacion', 'reparar']],
+                es: '¿Cuál es exactamente el problema o qué instalación necesita realizar?',
+                en: 'What is the exact problem or what installation do you need?',
+                fr: 'Quel est exactement le problème ou quelle installation devez-vous faire ?',
+                de: 'Was genau ist das Problem oder welche Installation benötigen Sie?',
+                it: 'Qual è esattamente il problema o quale installazione deve effettuare?'
+            },
+            {
+                sector: 'tecnico',
+                triggers: [['direccion', 'ubicacion', 'donde vive', 'calle', 'pueblo', 'mandar']],
+                es: 'Por favor, envíeme su dirección exacta o ubicación por mensaje para ir.',
+                en: 'Please send me your exact address or location by message so I can come.',
+                fr: 'Veuillez m\'envoyer votre adresse exacte ou votre position par message pour que je puisse venir.',
+                de: 'Bitte senden Sie mir Ihre genaue Adresse oder Ihren Standort per Nachricht, damit ich kommen kann.',
+                it: 'Per favore, mi invii il suo indirizzo esatto o la posizione tramite messaggio per poter venire.'
+            },
+            {
+                sector: 'tecnico',
+                triggers: [['hora', 'dia', 'cuando', 'cita', 'visita', 'pasar'], ['casa', 'verlo', 'revisar']],
+                es: '¿Qué día y a qué hora le viene bien que pase a revisarlo?',
+                en: 'What day and time works best for me to come and check it?',
+                fr: 'Quel jour et à quelle heure vous convient-il que je passe vérifier ?',
+                de: 'Welcher Tag und welche Uhrzeit passt Ihnen am besten, damit ich vorbeikomme und es prüfe?',
+                it: 'Quale giorno e a che ora le fa comodo che passi a controllarlo?'
+            },
+            {
+                sector: 'tecnico',
+                triggers: [['camino', 'llegando', 'llego', 'minutos', 'voy para alla']],
+                es: 'Ya estoy de camino a su domicilio, llegaré en unos minutos.',
+                en: 'I am on my way to your address now, I will arrive in a few minutes.',
+                fr: 'Je suis en route vers votre adresse maintenant, j\'arriverai dans quelques minutes.',
+                de: 'Ich bin jetzt auf dem Weg zu Ihrer Adresse und werde in wenigen Minuten eintreffen.',
+                it: 'Sono già in viaggio verso il suo indirizzo, arriverò tra pochi minuti.'
+            },
+            {
+                sector: 'tecnico',
+                triggers: [['presupuesto', 'precio', 'costara', 'material', 'pieza']],
+                es: 'Primero voy a revisar la instalación y le daré el presupuesto antes de empezar.',
+                en: 'I will check the installation first and give you a quote before starting.',
+                fr: 'Je vais d\'abord vérifier l\'installation et vous donner un devis avant de commencer.',
+                de: 'Ich werde zuerst die Installation prüfen und Ihnen vor Beginn ein Angebot machen.',
+                it: 'Prima controllerò l\'installazione e le farò un preventivo prima di iniziare.'
+            },
+
+            // --- COMERCIO, HOSTELERÍA Y PAGOS ---
+            {
+                sector: 'comercio',
+                triggers: [['tarjeta', 'efectivo', 'pagar', 'cobrar', 'datafono']],
+                es: '¿Desea pagar con tarjeta o en efectivo?',
+                en: 'Would you like to pay by card or in cash?',
+                fr: 'Souhaitez-vous payer par carte ou en espèces ?',
+                de: 'Möchten Sie mit Karte oder bar bezahlen?',
+                it: 'Desidera pagare con carta o in contanti?'
+            },
+            {
+                sector: 'comercio',
+                triggers: [['no tengo cambio', 'sin cambio', 'billete grande', 'suelto']],
+                es: 'Lo siento, no dispongo de cambio suficiente para billetes grandes.',
+                en: 'I am sorry, I do not have enough change for large banknotes.',
+                fr: 'Je suis désolé, je n\'ai pas assez de monnaie pour les gros billets.',
+                de: 'Es tut mir leid, ich habe nicht genug Wechselgeld für große Geldscheine.',
+                it: 'Mi dispiace, non ho abbastanza resto per banconote di grosso taglio.'
+            },
+            {
+                sector: 'comercio',
+                triggers: [['mesa', 'personas', 'cuantos son', 'sentarse', 'comer', 'cenar']],
+                es: '¿Mesa para cuántas personas? Enseguida le acomodamos.',
+                en: 'A table for how many people? We will seat you right away.',
+                fr: 'Une table pour combien de personnes ? Nous allons vous installer tout de suite.',
+                de: 'Ein Tisch für wie viele Personen? Wir platzieren Sie sofort.',
+                it: 'Un tavolo per quante persone? La facciamo accomodare subito.'
+            },
+            {
+                sector: 'comercio',
+                triggers: [['un momento', 'espere', 'enseguida', 'ahora mismo', 'atiendo']],
+                es: 'Un momento por favor, enseguida le atiendo.',
+                en: 'One moment please, I will be right with you.',
+                fr: 'Un instant s\'il vous plaît, je m\'occupe de vous tout de suite.',
+                de: 'Einen Moment bitte, ich bin gleich für Sie da.',
+                it: 'Un momento per favore, sono subito da lei.'
+            },
+            {
+                sector: 'comercio',
+                triggers: [['ticket', 'factura', 'recibo', 'copia']],
+                es: '¿Necesita el ticket o factura de su compra?',
+                en: 'Do you need a receipt or invoice for your purchase?',
+                fr: 'Avez-vous besoin d\'un ticket ou d\'une facture pour votre achat ?',
+                de: 'Benötigen Sie einen Kassenbon oder eine Rechnung für Ihren Einkauf?',
+                it: 'Ha bisogno dello scontrino o della fattura per il suo acquisto?'
+            },
+
+            // --- TRANSPORTE Y ORIENTACIÓN ---
+            {
+                sector: 'transporte',
+                triggers: [['no va', 'este bus no', 'otro bus', 'equivocado', 'linea incorrecta']],
+                es: 'Este autobús no va a ese destino. Debe esperar al siguiente.',
+                en: 'This bus does not go to that destination. Please wait for the next one.',
+                fr: 'Ce bus ne va pas à cette destination. Veuillez attendre le suivant.',
+                de: 'Dieser Bus fährt nicht zu diesem Ziel. Bitte warten Sie auf den nächsten.',
+                it: 'Questo autobus non va a quella destinazione. Deve aspettare il prossimo.'
+            },
+            {
+                sector: 'transporte',
+                triggers: [['transbordo', 'cambiar de bus', 'estacion', 'enlazar']],
+                es: 'Tiene que bajar en la estación y hacer transbordo a otra línea.',
+                en: 'You must get off at the station and transfer to another line.',
+                fr: 'Vous devez descendre à la gare et prendre une correspondance sur une autre ligne.',
+                de: 'Sie müssen am Bahnhof aussteigen und in eine andere Linie umsteigen.',
+                it: 'Deve scendere alla stazione e cambiare con un\'altra linea.'
+            },
+            {
+                sector: 'transporte',
+                triggers: [['siguiente parada', 'su parada', 'aviso', 'bajar aqui']],
+                es: 'La próxima parada es la suya. Prepárese para bajar.',
+                en: 'The next stop is yours. Please get ready to get off.',
+                fr: 'Le prochain arrêt est le vôtre. Préparez-vous à descendre.',
+                de: 'Die nächste Haltestelle ist Ihre. Bitte machen Sie sich zum Aussteigen bereit.',
+                it: 'La prossima fermata è la sua. Si prepari a scendere.'
+            },
+            {
+                sector: 'transporte',
+                triggers: [['solo efectivo', 'no tarjeta', 'sin tarjeta']],
+                es: 'En este servicio el pago se realiza únicamente en efectivo.',
+                en: 'On this service, payment is accepted in cash only.',
+                fr: 'Dans ce service, le paiement s\'effectue uniquement en espèces.',
+                de: 'In diesem Service ist die Zahlung nur in bar möglich.',
+                it: 'In questo servizio il pagamento si effettua esclusivamente in contanti.'
+            },
+
+            // --- CORTESÍA GENERAL ---
+            {
+                sector: 'general',
+                triggers: [['buenos dias']],
+                es: 'Buenos días, ¿en qué puedo ayudarle?',
+                en: 'Good morning, how can I help you?',
+                fr: 'Bonjour, comment puis-je vous aider ?',
+                de: 'Guten Morgen, wie kann ich Ihnen helfen?',
+                it: 'Buongiorno, come posso aiutarla?'
+            },
+            {
+                sector: 'general',
+                triggers: [['buenas tardes']],
+                es: 'Buenas tardes, ¿en qué puedo ayudarle?',
+                en: 'Good afternoon, how can I help you?',
+                fr: 'Bonsoir, comment puis-je vous aider ?',
+                de: 'Guten Tag, wie kann ich Ihnen helfen?',
+                it: 'Buon pomeriggio, come posso aiutarla?'
+            },
+            {
+                sector: 'general',
+                triggers: [['gracias', 'muchas gracias']],
+                es: 'Muchas gracias, que tenga un buen día.',
+                en: 'Thank you very much, have a nice day.',
+                fr: 'Merci beaucoup, passez une bonne journée.',
+                de: 'Vielen Dank, ich wünsche Ihnen einen schönen Tag.',
+                it: 'Grazie mille, le auguro una buona giornata.'
+            },
+            {
+                sector: 'general',
+                triggers: [['despacio', 'no entiendo', 'repita', 'otra vez']],
+                es: 'Por favor, hable un poco más despacio para que pueda traducirlo bien.',
+                en: 'Please speak a little slower so I can translate it properly.',
+                fr: 'Veuillez parler un peu plus lentement afin que je puisse bien traduire.',
+                de: 'Bitte sprechen Sie etwas langsamer, damit ich es richtig übersetzen kann.',
+                it: 'Per favore, parli un po\' più lentamente così posso tradurlo bene.'
+            }
+        ];
+
+        function normalizeText(str) {
+            return str
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[¿?¡!.,;:()"]/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        function cleanSpeechFillers(text) {
+            // Limpia muletillas iniciales al hablar para evitar traducciones confusas
+            let cleaned = text.trim();
+            cleaned = cleaned.replace(/^(a ver|pues|mira|oye|eh|este|bueno|perdona|perdone)[,\s]+/i, "");
+            return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+        }
+
+        function detectSemanticIntent(text, fromLang, toLang) {
+            const norm = normalizeText(text);
+            if (fromLang === 'es') {
+                for (const item of universalIntentBank) {
+                    const matched = item.triggers.some(group =>
+                        group.every(keyword => norm.includes(normalizeText(keyword)))
+                    );
+                    if (matched) {
+                        return {
+                            translated: item[toLang],
+                            verifiedEs: item.es
+                        };
+                    }
+                }
+            } else {
+                // Coincidencia directa si el cliente dice exactamente una frase del banco
+                for (const item of universalIntentBank) {
+                    if (item[fromLang] && normalizeText(item[fromLang]) === norm) {
+                        return {
+                            translated: item[toLang],
+                            verifiedEs: item.es
+                        };
+                    }
+                }
+            }
+            return null;
+        }
+
+        function decodeHtmlEntities(str) {
+            const txt = document.createElement("textarea");
+            txt.innerHTML = str;
+            return txt.value;
+        }
+
+        window.onload = () => {
+            initIndexedDB();
+            userLang = 'es';
+            targetLang = 'en';
+            setupFlagsStructure();
+            resetToIdleMessage();
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function requestStoragePersistence() {
+            if (navigator.storage && navigator.storage.persist) {
+                navigator.storage.persist();
+            }
+        }
+
+        function initIndexedDB() {
+            requestStoragePersistence();
+            const request = indexedDB.open("EcoNativoDualDB", 4);
+            request.onupgradeneeded = (e) => {
+                db = e.target.result;
+                if (!db.objectStoreNames.contains("appState")) {
+                    db.createObjectStore("appState", { keyPath: "id" });
+                }
+                if (!db.objectStoreNames.contains("incidencias")) {
+                    db.createObjectStore("incidencias", { keyPath: "id", autoIncrement: true });
+                }
+                if (!db.objectStoreNames.contains("aprendizaje")) {
+                    db.createObjectStore("aprendizaje", { keyPath: "id", autoIncrement: true });
+                }
+            };
+            request.onsuccess = (e) => { 
+                db = e.target.result;
+                checkFirstLaunchTutorial();
+            };
+            request.onerror = (e) => { console.error("IndexedDB error", e); };
+        }
+
+        function checkFirstLaunchTutorial() {
+            if (!db) return;
+            const tx = db.transaction("appState", "readonly");
+            const store = tx.objectStore("appState");
+            const req = store.get("tutorialSeen");
+            req.onsuccess = () => {
+                if (!req.result || !req.result.seen) {
+                    shouldShowTutorialAfterSplash = true;
+                }
+            };
+        }
+
+        function confirmTutorial() {
+            document.getElementById('tutorial-modal').classList.remove('active');
+            shouldShowTutorialAfterSplash = false;
+            if (!db) return;
+            const tx = db.transaction("appState", "readwrite");
+            const store = tx.objectStore("appState");
+            store.put({ id: "tutorialSeen", seen: true, date: new Date().toISOString() });
+        }
+
+        function openTutorialModal(e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            document.getElementById('tutorial-modal').classList.add('active');
+        }
+
+        function startAppDirectly() {
+            document.getElementById('splash').classList.add('hidden');
+            if (shouldShowTutorialAfterSplash) {
+                setTimeout(() => {
+                    document.getElementById('tutorial-modal').classList.add('active');
+                }, 300);
+            }
+        }
+
+        function toggleDisplayMode(e) {
+            e.stopPropagation();
+            document.body.classList.toggle('mode-driver');
+            stopConversation();
+        }
+
+        function toggleContrast(e) {
+            e.stopPropagation();
+            document.body.classList.toggle('high-contrast');
+        }
+
+        // Panel de Frases Críticas de 1 Toque
+        function openQuickPhrasesModal(e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            renderQuickPhrases(currentSector);
+            document.getElementById('phrases-modal').classList.add('active');
+        }
+
+        function closeQuickPhrasesModal() {
+            document.getElementById('phrases-modal').classList.remove('active');
+        }
+
+        function selectSector(sector, btnEl) {
+            currentSector = sector;
+            document.querySelectorAll('.sector-tab').forEach(t => t.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderQuickPhrases(sector);
+        }
+
+        function renderQuickPhrases(sector) {
+            const container = document.getElementById('quick-phrases-list');
+            const filtered = universalIntentBank.filter(item => item.sector === sector || (sector === 'salud' && item.sector === 'general'));
+            
+            container.innerHTML = filtered.map((item, idx) => `
+                <div class="quick-phrase-card" onclick="triggerQuickPhrase('${sector}', ${idx})">
+                    <div class="qp-es">${item.es}</div>
+                    <div class="qp-target">👉 ${item[targetLang]}</div>
+                </div>
+            `).join('');
+        }
+
+        function triggerQuickPhrase(sector, index) {
+            const filtered = universalIntentBank.filter(item => item.sector === sector || (sector === 'salud' && item.sector === 'general'));
+            const chosen = filtered[index];
+            if (!chosen) return;
+
+            closeQuickPhrasesModal();
+            currentTurn = 'me';
+            document.getElementById('text-me').innerText = chosen.es;
+            deliverTranslationResult(chosen.es, chosen[targetLang], targetLang, chosen.es);
+        }
+
+        // Gestión de Notas en IndexedDB
+        function saveNote(text) {
+            if (!db || !text || text.length < 2) return;
+            const tx = db.transaction("incidencias", "readwrite");
+            const store = tx.objectStore("incidencias");
+            store.add({ text: text, date: new Date().toLocaleString() });
+        }
+
+        function deleteNote(id) {
+            if (!db) return;
+            const tx = db.transaction("incidencias", "readwrite");
+            const store = tx.objectStore("incidencias");
+            store.delete(id);
+            tx.oncomplete = () => { 
+                openNotesModal();
+                showToast("Nota eliminada");
+            };
+        }
+
+        function requestClearAllNotes() {
+            document.getElementById('confirm-clear-modal').classList.add('active');
+        }
+
+        function closeConfirmClearModal() {
+            document.getElementById('confirm-clear-modal').classList.remove('active');
+        }
+
+        function executeClearAllNotes() {
+            closeConfirmClearModal();
+            if (!db) return;
+            const tx = db.transaction("incidencias", "readwrite");
+            const store = tx.objectStore("incidencias");
+            store.clear();
+            tx.oncomplete = () => { 
+                openNotesModal();
+                showToast("Bloc de notas vaciado");
+            };
+        }
+
+        function openNotesModal(e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            if (!db) return;
+            const container = document.getElementById('notes-container');
+            container.innerHTML = 'Cargando...';
+            
+            const tx = db.transaction("incidencias", "readonly");
+            const store = tx.objectStore("incidencias");
+            const req = store.getAll();
+
+            req.onsuccess = () => {
+                const items = req.result;
+                if (items.length === 0) {
+                    container.innerHTML = '<p style="color:#aaa; text-align:center; padding:24px; font-size:16px;">No hay notas guardadas.</p>';
+                } else {
+                    container.innerHTML = items.reverse().map(item => `
+                        <div class="card-item">
+                            <div class="card-body">
+                                <div>${item.text}</div>
+                                <div class="card-date">${item.date}</div>
+                            </div>
+                            <button class="action-icon-btn" style="color:#ff5555;" title="Borrar nota" onclick="deleteNote(${item.id})">🗑️</button>
+                        </div>
+                    `).join('');
+                }
+                document.getElementById('notes-modal').classList.add('active');
+            };
+        }
+
+        function closeNotesModal() {
+            document.getElementById('notes-modal').classList.remove('active');
+        }
+
+        // Gestión del Módulo de Aprendizaje
+        function saveCurrentPhrase(e) {
+            e.stopPropagation();
+            if (!db || !lastTranslationData) return;
+            const tx = db.transaction("aprendizaje", "readwrite");
+            const store = tx.objectStore("aprendizaje");
+            store.add({
+                original: lastTranslationData.original,
+                translated: lastTranslationData.translated,
+                targetLang: lastTranslationData.targetLang,
+                date: new Date().toLocaleDateString()
+            });
+            document.getElementById('save-phrase-btn').classList.remove('active');
+            showToast("⭐ Frase guardada en tu cuaderno de estudio");
+        }
+
+        function openStudyModal(e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            if (!db) return;
+            const container = document.getElementById('study-container');
+            container.innerHTML = 'Cargando...';
+            
+            const tx = db.transaction("aprendizaje", "readonly");
+            const store = tx.objectStore("aprendizaje");
+            const req = store.getAll();
+
+            req.onsuccess = () => {
+                const items = req.result;
+                if (items.length === 0) {
+                    container.innerHTML = '<p style="color:#aaa; text-align:center; padding:24px; font-size:16px;">Aún no tienes frases guardadas. Pulsa la estrella ⭐ después de traducir.</p>';
+                } else {
+                    container.innerHTML = items.reverse().map(item => `
+                        <div class="card-item">
+                            <div class="card-body">
+                                <div>${item.original}</div>
+                                <div class="card-sub">👉 ${item.translated}</div>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button class="action-icon-btn" title="Escuchar pronunciación" onclick="speakText('${item.translated.replace(/'/g, "\\'")}', '${langCodes[item.targetLang]}')">🔊</button>
+                                <button class="action-icon-btn" style="color:#ff5555;" title="Eliminar frase" onclick="deleteStudyPhrase(${item.id})">🗑️</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                document.getElementById('study-modal').classList.add('active');
+            };
+        }
+
+        function deleteStudyPhrase(id) {
+            if (!db) return;
+            const tx = db.transaction("aprendizaje", "readwrite");
+            const store = tx.objectStore("aprendizaje");
+            store.delete(id);
+            tx.oncomplete = () => { 
+                openStudyModal();
+                showToast("Frase eliminada");
+            };
+        }
+
+        function speakText(text, langCode) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = langCode;
+            u.rate = 0.85;
+            window.speechSynthesis.speak(u);
+        }
+
+        function closeStudyModal() {
+            document.getElementById('study-modal').classList.remove('active');
+        }
+
+        function setupFlagsStructure() {
+            const container = document.getElementById('flags-container');
+            container.innerHTML = '';
+            const allOptions = ['en', 'fr', 'de', 'it', 'es'];
+            const flagIcons = { 'en': '🇬🇧', 'fr': '🇫🇷', 'de': '🇩🇪', 'it': '🇮🇹', 'es': '🇪🇸' };
+            const availableTargets = allOptions.filter(l => l !== userLang);
+
+            availableTargets.forEach(lang => {
+                const btn = document.createElement('button');
+                btn.className = `flag-btn ${lang === targetLang ? 'active' : ''}`;
+                btn.innerText = flagIcons[lang];
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    setLang(lang, langNames[lang][userLang], e.currentTarget);
+                };
+                container.appendChild(btn);
+            });
+            document.getElementById('label-client').innerText = langNames[targetLang][userLang].toUpperCase();
+        }
+
+        function resetToIdleMessage() {
+            document.getElementById('text-me').innerText = actionMsgs[userLang];
+            document.getElementById('text-client').innerText = "...";
+            document.getElementById('save-phrase-btn').classList.remove('active');
+            const vBox = document.getElementById('verify-box');
+            vBox.classList.remove('active');
+            vBox.innerText = '';
+            currentMode = 'translate';
+        }
+
+        function setLang(lang, name, btnElement) {
+            targetLang = lang;
+            document.getElementById('label-client').innerText = name.toUpperCase();
+            document.querySelectorAll('.flag-btn').forEach(b => b.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+            stopConversation();
+        }
+
+        // Motor de Reconocimiento de Voz en Tiempo Real
+        function killSpeechEngine() {
+            clearTimeout(hardwareWatchdogTimer);
+            if (recognition) {
+                try {
+                    recognition.onstart = null;
+                    recognition.onresult = null;
+                    recognition.onerror = null;
+                    recognition.onend = null;
+                    recognition.abort();
+                } catch(e){}
+                recognition = null;
+            }
+        }
+
+        function createFreshRecognition() {
+            const SpeechEngine = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechEngine) return null;
+
+            killSpeechEngine();
+
+            const rec = new SpeechEngine();
+            rec.continuous = false;
+            rec.interimResults = true; 
+
+            rec.onstart = () => { 
+                clearTimeout(hardwareWatchdogTimer); 
+            };
+
+            rec.onresult = (event) => {
+                clearTimeout(hardwareWatchdogTimer);
+
+                let interimTranscript = '';
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+
+                const currentDisplay = currentTurn === 'me' ? document.getElementById('text-me') : document.getElementById('text-client');
+                
+                if (finalTranscript) {
+                    processFinalText(finalTranscript);
+                } else if (interimTranscript) {
+                    currentDisplay.innerHTML = `<span class="interim">${interimTranscript}</span>`;
+                    hardwareWatchdogTimer = setTimeout(() => { 
+                        try { rec.stop(); } catch(e){} 
+                    }, 3500);
+                }
+            };
+
+            rec.onerror = (e) => {
+                clearTimeout(hardwareWatchdogTimer);
+                if (!isRunning || isSpeakingNow) return;
+                handleErrorAndReset();
+            };
+
+            rec.onend = () => { 
+                clearTimeout(hardwareWatchdogTimer); 
+            };
+
+            return rec;
+        }
+
+        function handleCentralButton(event) {
+            event.stopPropagation();
+            if (isRunning) {
+                stopConversation();
+            } else {
+                currentMode = 'translate';
+                startTurn('me');
+            }
+        }
+
+        function startDirectNote(e) {
+            e.stopPropagation();
+            currentMode = 'note';
+            startTurn('me');
+        }
+
+        function startTurnFromArea(turn) {
+            if (isSpeakingNow) return;
+            currentMode = 'translate';
+            startTurn(turn);
+        }
+
+        function startTurn(turn) {
+            if (isSpeakingNow) return;
+            
+            killSpeechEngine();
+            isRunning = true;
+            currentTurn = turn;
+            updateUI();
+
+            document.getElementById('save-phrase-btn').classList.remove('active');
+            const vBox = document.getElementById('verify-box');
+            vBox.classList.remove('active');
+            vBox.innerText = '';
+
+            const currentDisplay = currentTurn === 'me' ? document.getElementById('text-me') : document.getElementById('text-client');
+            const labelPrompt = currentMode === 'note' ? "📝 Dicta tu nota..." : "🎤 ...";
+
+            currentDisplay.innerHTML = `<span class="interim">${labelPrompt}</span>`;
+
+            recognition = createFreshRecognition();
+            if (!recognition) {
+                showToast("Este navegador no soporta reconocimiento de voz");
+                returnToIdleState();
+                return;
+            }
+
+            recognition.lang = currentTurn === 'me' ? langCodes[userLang] : langCodes[targetLang];
+
+            try {
+                recognition.start();
+            } catch (e) {
+                setTimeout(() => { 
+                    try { if(recognition) recognition.start(); } catch(err) {}
+                }, 200);
+            }
+        }
+
+        function updateUI() {
+            const container = document.getElementById('control-zone');
+            if (!isRunning || currentTurn === 'idle' || isSpeakingNow) { 
+                container.className = 'controls'; 
+                return; 
+            }
+            container.className = currentTurn === 'me' ? 'controls pos-me mode-me' : 'controls pos-client mode-client';
+        }
+
+        function protectProperNouns(text) {
+            const localTerms = [
+                "Mahón", "Maó", "Menorca", "Ciutadella", "Alaior", "Es Mercadal",
+                "Ferreries", "Es Castell", "Sant Lluís", "Es Migjorn Gran",
+                "Fornells", "Cala Galdana", "Sant Tomàs", "Son Bou", "Binibeca", "Bintaufa",
+                "L01", "L14", "L10", "L51", "L52", "L53", "L71", "L72", "TIB"
+            ];
+            let result = text;
+            localTerms.forEach(term => {
+                const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`\\b${escaped}\\b`, 'gi');
+                result = result.replace(regex, term);
+            });
+            return result;
+        }
+
+        function internalEngineFilter(text) {
+            let processed = decodeHtmlEntities(text).replace(/\s+/g, ' ').trim();
+            if (processed.length < 2) return "";
+
+            if (/^(si|sí|ok|vale|yes|oui|ja)$/i.test(processed)) processed = "Sí, de acuerdo.";
+            if (/^(no|non|nein)$/i.test(processed)) processed = "No, lo siento.";
+
+            return processed.charAt(0).toUpperCase() + processed.slice(1);
+        }
+
+        function showVerificationBadge(verifiedSpanishText) {
+            const vBox = document.getElementById('verify-box');
+            if (verifiedSpanishText) {
+                vBox.innerText = `✓ Enviado: "${verifiedSpanishText}"`;
+                vBox.classList.add('active');
+            } else {
+                vBox.classList.remove('active');
+                vBox.innerText = '';
+            }
+        }
+
+        async function fetchBackTranslation(translatedText, fromTargetLang) {
+            try {
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(translatedText)}&langpair=${fromTargetLang}|es`);
+                if (!res.ok) return;
+                const data = await res.json();
+                const backText = (data && data.responseData && data.responseData.translatedText) ? data.responseData.translatedText : "";
+                if (backText && !backText.toUpperCase().includes("MYMEMORY WARNING")) {
+                    const cleanBack = internalEngineFilter(protectProperNouns(backText));
+                    showVerificationBadge(cleanBack);
+                }
+            } catch (e) {
+                // Silencioso si no hay red para retro-traducción
+            }
+        }
+
+        function deliverTranslationResult(originalText, translatedText, toLang, verifiedMeaningEs) {
+            lastTranslationData = {
+                original: originalText,
+                translated: translatedText,
+                targetLang: toLang
+            };
+            document.getElementById('save-phrase-btn').classList.add('active');
+
+            if (currentTurn === 'me') {
+                document.getElementById('text-client').innerText = translatedText;
+                if (verifiedMeaningEs) {
+                    showVerificationBadge(verifiedMeaningEs);
+                } else {
+                    fetchBackTranslation(translatedText, toLang);
+                }
+                speak(translatedText, langCodes[targetLang], () => { returnToIdleState(); });
+            } else {
+                document.getElementById('text-me').innerText = translatedText;
+                showVerificationBadge(null);
+                speak(translatedText, langCodes[userLang], () => { returnToIdleState(); });
+            }
+        }
+
+        async function processFinalText(text) {
+            if (!text) return;
+            clearTimeout(hardwareWatchdogTimer);
+            killSpeechEngine();
+            
+            let cleanText = cleanSpeechFillers(text);
+            cleanText = protectProperNouns(cleanText);
+            cleanText = internalEngineFilter(cleanText);
+            
+            if (!cleanText) { handleErrorAndReset(); return; }
+
+            const el = currentTurn === 'me' ? document.getElementById('text-me') : document.getElementById('text-client');
+            el.innerText = cleanText;
+
+            // Modo 1: Guardar Nota Directa
+            if (currentMode === 'note' || cleanText.toLowerCase().startsWith("nota")) {
+                const noteContent = cleanText.toLowerCase().startsWith("nota") ? cleanText.substring(4).trim() : cleanText;
+                saveNote(noteContent || cleanText);
+                document.getElementById('text-me').innerText = "📝 Nota guardada en el bloc.";
+                speak("Nota guardada", langCodes[userLang], () => { returnToIdleState(); });
+                return;
+            }
+
+            // Modo 2: Traducción Dual con Intérprete Semántico
+            const from = currentTurn === 'me' ? userLang : targetLang; 
+            const to = currentTurn === 'me' ? targetLang : userLang;
+
+            // 1) Intérprete semántico local (frases inequívocas verificadas)
+            const semanticMatch = detectSemanticIntent(cleanText, from, to);
+            if (semanticMatch) {
+                deliverTranslationResult(cleanText, semanticMatch.translated, to, semanticMatch.verifiedEs);
+                return;
+            }
+
+            // 2) Traducción en red + Verificación inversa automática
+            try {
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanText)}&langpair=${from}|${to}`);
+                if (!res.ok) throw new Error("Network response error");
+                
+                const data = await res.json();
+                let rawTranslated = (data && data.responseData && data.responseData.translatedText) ? data.responseData.translatedText : "";
+
+                if (!rawTranslated || rawTranslated.toUpperCase().includes("MYMEMORY WARNING")) {
+                    showToast(networkErrorMsgs[userLang]);
+                    returnToIdleState();
+                    return;
+                }
+
+                let translated = protectProperNouns(rawTranslated);
+                translated = internalEngineFilter(translated);
+
+                deliverTranslationResult(cleanText, translated, to, null);
+            } catch (e) {
+                showToast(networkErrorMsgs[userLang]);
+                returnToIdleState();
+            }
+        }
+
+        function speak(text, lang, callback) {
+            isSpeakingNow = true;
+            clearTimeout(hardwareWatchdogTimer);
+            killSpeechEngine();
+            updateUI(); 
+
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = lang; 
+            u.rate = 0.90; 
+            u.pitch = 1.0;
+            
+            u.onend = () => { isSpeakingNow = false; callback(); };
+            u.onerror = () => { isSpeakingNow = false; callback(); };
+            
+            window.speechSynthesis.speak(u);
+        }
+
+        function handleErrorAndReset() {
+            killSpeechEngine();
+            const lang = currentTurn === 'me' ? userLang : targetLang;
+            const el = currentTurn === 'me' ? document.getElementById('text-me') : document.getElementById('text-client');
+            el.innerText = fallbackMsgs[lang];
+            returnToIdleState();
+        }
+
+        function returnToIdleState() {
+            isRunning = false;
+            isSpeakingNow = false;
+            currentTurn = 'idle';
+            currentMode = 'translate';
+            killSpeechEngine();
+            updateUI();
+        }
+
+        function stopConversation() {
+            returnToIdleState();
+            window.speechSynthesis.cancel();
+            resetToIdleMessage();
+        }
+
+        document.addEventListener("visibilitychange", () => { if (document.hidden) stopConversation(); });
+    </script>
+</body>
+</html>
